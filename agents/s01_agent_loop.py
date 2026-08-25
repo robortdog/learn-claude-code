@@ -25,6 +25,7 @@ policy, hooks, and lifecycle controls on top.
 """
 
 import os
+import platform
 import subprocess
 
 from anthropic import Anthropic
@@ -38,7 +39,16 @@ if os.getenv("ANTHROPIC_BASE_URL"):
 client = Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL"))
 MODEL = os.environ["MODEL_ID"]
 
-SYSTEM = f"You are a coding agent at {os.getcwd()}. Use bash to solve tasks. Act, don't explain."
+SHELL_HINT = (
+    "Windows (use cmd.exe syntax: dir, type, del, copy, etc. -- not ls/cat/rm/find)"
+    if platform.system() == "Windows"
+    else f"{platform.system()} (use POSIX shell syntax: ls, cat, rm, find, etc.)"
+)
+SYSTEM = (
+    f"You are a coding agent at {os.getcwd()}. "
+    f"The operating system is {SHELL_HINT}. "
+    "Use bash to solve tasks. Act, don't explain."
+)
 
 TOOLS = [{
     "name": "bash",
